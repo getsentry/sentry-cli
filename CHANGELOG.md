@@ -5,6 +5,7 @@
 ### Internal Changes
 
 - (docker) Bump the Docker image base from Alpine 3.22.0 to 3.22.7, whose `ca-certificates` already drops the distrusted eMudhra/emSign roots, and remove the `ca-certificates` version pin.
+- (docker) Bump the Docker build image from `rust:1.91.1-alpine3.20` (end of life) to `rust:1.91.1-alpine3.22`, bump the runtime base from Alpine 3.22.7 to 3.22.8, and upgrade base packages at build time so OpenSSL fixes such as CVE-2026-124709 ship without waiting for a new base image.
 
 ## 3.8.2
 
