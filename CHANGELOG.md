@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+
+- (build) Add a `--json` flag to `build upload` that prints the path and URL of each uploaded build as JSON ([#3528](https://github.com/getsentry/sentry-cli/pull/3528))
+
 ### Internal Changes
 
 - (docker) Bump the Docker image base from Alpine 3.22.0 to 3.22.7, whose `ca-certificates` already drops the distrusted eMudhra/emSign roots, and remove the `ca-certificates` version pin.
