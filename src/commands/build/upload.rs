@@ -1,4 +1,4 @@
-use std::io::Write as _;
+use std::io::{self, Write as _};
 use std::path::Path;
 use std::thread;
 use std::time::Instant;
@@ -7,6 +7,7 @@ use anyhow::{anyhow, bail, Context as _, Result};
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use indicatif::ProgressStyle;
 use log::{debug, info, warn};
+use serde::Serialize;
 use symbolic::common::ByteView;
 use zip::write::SimpleFileOptions;
 use zip::{DateTime, ZipWriter};
@@ -68,6 +69,12 @@ pub fn make_command(command: Command) -> Command {
                     Builds with at least one matching install group will be shown updates \
                     for each other.",
                 )
+        )
+        .arg(
+            Arg::new("json")
+                .long("json")
+                .action(ArgAction::SetTrue)
+                .help("Print the uploaded builds as JSON."),
         );
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     let command = command.arg(
@@ -264,6 +271,13 @@ pub fn execute(matches: &ArgMatches) -> Result<()> {
 
     if uploaded_paths_and_urls.is_empty() {
         bail!("Failed to upload any files");
+    } else if matches.get_flag("json") {
+        let uploaded_builds: Vec<_> = uploaded_paths_and_urls
+            .iter()
+            .map(|(path, url)| UploadedBuild { path, url })
+            .collect();
+        serde_json::to_writer_pretty(io::stdout(), &uploaded_builds)?;
+        println!();
     } else {
         println!(
             "Successfully uploaded {} file{} to Sentry",
@@ -426,6 +440,12 @@ struct BuildMetadata<'a> {
     release_notes: Option<&'a str>,
     install_groups: &'a [String],
     vcs_info: &'a VcsInfo<'a>,
+}
+
+#[derive(Serialize)]
+struct UploadedBuild<'a> {
+    path: &'a Path,
+    url: &'a str,
 }
 
 /// Returns artifact url if upload was successful.

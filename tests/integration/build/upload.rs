@@ -117,6 +117,24 @@ fn command_build_upload_apk_all_uploaded() {
 }
 
 #[test]
+fn command_build_upload_apk_json() {
+    TestManager::new()
+        .mock_endpoint(
+            MockEndpointBuilder::new("GET", "/api/0/organizations/wat-org/chunk-upload/")
+                .with_response_file("build/get-chunk-upload.json"),
+        )
+        .mock_endpoint(
+            MockEndpointBuilder::new(
+                "POST",
+                "/api/0/projects/wat-org/wat-project/files/preprodartifacts/assemble/",
+            )
+            .with_response_body(r#"{"state":"ok","missingChunks":[],"artifactUrl":"https://sentry.io/wat-org/preprod/wat-project/42"}"#),
+        )
+        .register_trycmd_test("build/build-upload-apk-json.trycmd")
+        .with_default_token();
+}
+
+#[test]
 fn command_build_upload_apk_invlid_sha() {
     TestManager::new().register_trycmd_test("build/build-invalid-*-sha.trycmd");
 }
