@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- (brew) Fix the Homebrew formula on Linux x86_64 and i686, which stopped with "Unsupported architecture" ([#3529](https://github.com/getsentry/sentry-cli/pull/3529))
+
 ### Internal Changes
 
 - (docker) Bump the Docker image base from Alpine 3.22.0 to 3.22.7, whose `ca-certificates` already drops the distrusted eMudhra/emSign roots, and remove the `ca-certificates` version pin.
