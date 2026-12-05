@@ -72,7 +72,7 @@ targets:
               url "https://downloads.sentry-cdn.com/sentry-cli/{{version}}/sentry-cli-Linux-armv7"
               sha256 "{{checksums.sentry-cli-Linux-armv7}}"
             end
-          elseif Hardware::CPU.intel?
+          elsif Hardware::CPU.intel?
             if Hardware::CPU.is_64_bit?
               url "https://downloads.sentry-cdn.com/sentry-cli/{{version}}/sentry-cli-Linux-x86_64"
               sha256 "{{checksums.sentry-cli-Linux-x86_64}}"
