@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- (brew) Fix the Homebrew formula on Linux x86_64 and i686, which stopped with "Unsupported architecture" ([#3529](https://github.com/getsentry/sentry-cli/pull/3529))
 - (update) Fix `sentry-cli update` and the update check, which failed with "Could not get the latest release version" because the release registry's `latest` now points to the new Sentry CLI. They now check the latest 3.x release ([#3530](https://github.com/getsentry/sentry-cli/pull/3530))
 
 ### Internal Changes
