@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- (update) Fix `sentry-cli update` and the update check, which failed with "Could not get the latest release version" because the release registry's `latest` now points to the new Sentry CLI. They now check the latest 3.x release ([#3530](https://github.com/getsentry/sentry-cli/pull/3530))
+
 ### Internal Changes
 
 - (docker) Bump the Docker image base from Alpine 3.22.0 to 3.22.7, whose `ca-certificates` already drops the distrusted eMudhra/emSign roots, and remove the `ca-certificates` version pin.
