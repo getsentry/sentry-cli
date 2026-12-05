@@ -20,9 +20,10 @@ pub const CONFIG_RC_FILE_NAME: &str = ".sentryclirc";
 /// The relative path of the configuration file in dirs::config_dir()
 pub const CONFIG_INI_FILE_PATH: &str = "sentry/sentrycli.ini";
 
-/// The release registry URL where the latest released version of sentry-cli can be found
+/// The release registry URL where the latest 3.x version of sentry-cli can be found.
+/// `latest` points to the new Sentry CLI (v4), whose files have different names.
 pub const RELEASE_REGISTRY_LATEST_URL: &str =
-    "https://release-registry.services.sentry.io/apps/sentry-cli/latest";
+    "https://release-registry.services.sentry.io/apps/sentry-cli/3";
 
 /// The file extension of the binary (.exe or empty string)
 #[cfg(windows)]
