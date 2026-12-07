@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.8.4
 
 ### Fixes
 
