@@ -3681,7 +3681,7 @@ dependencies = [
 
 [[package]]
 name = "sentry-cli"
-version = "3.8.3"
+version = "3.8.4-snapshot.20261207.53d79c4"
 dependencies = [
  "anyhow",
  "anylog",
