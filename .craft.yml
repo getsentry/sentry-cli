@@ -86,6 +86,9 @@ targets:
         else
             raise "Unsupported operating system"
         end
+        # The v4 `sentry` formula links a `sentry-cli` that says the command
+        # is now `sentry`. Replace that link, so v3 installed after it works.
+        link_overwrite "bin/sentry-cli"
         def install
           bin.install Dir["sentry-cli-*"].first => "sentry-cli"
         end

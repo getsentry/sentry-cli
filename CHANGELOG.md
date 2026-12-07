@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- (brew) Let `sentry-cli@3` replace the `sentry-cli` link of the v4 `sentry` formula, so installing it after `sentry` no longer fails to link
+
 ## 3.8.3
 
 ### Fixes
