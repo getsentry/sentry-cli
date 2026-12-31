@@ -130,6 +130,14 @@ impl ReleaseFileSearch {
 
         if !self.respect_ignores {
             builder.git_exclude(false).git_ignore(false).ignore(false);
+        } else {
+            // The searched directory is given explicitly, so ignore rules from
+            // outside it must not filter out its contents: a parent `.gitignore`
+            // pattern such as `**/build/**` would otherwise empty a bundle whose
+            // input directory lives under `build/` (the Gradle plugin passes
+            // exactly such a directory). Ignore files inside the searched
+            // directory are still respected.
+            builder.parents(false).git_global(false);
         }
 
         if !&self.extensions.is_empty() {
@@ -200,5 +208,66 @@ impl ReleaseFileSearch {
         );
 
         Ok(collected)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn write(path: &std::path::Path, contents: &str) {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, contents).unwrap();
+    }
+
+    #[test]
+    fn parent_gitignore_does_not_filter_explicit_directory() {
+        let root = tempfile::tempdir().unwrap();
+        // A git repo whose .gitignore matches files under any build/ directory,
+        // with the explicitly searched directory inside build/ (the layout the
+        // Sentry Gradle plugin produces).
+        fs::create_dir_all(root.path().join(".git")).unwrap();
+        write(&root.path().join(".gitignore"), "**/build/**\n");
+        let input = root
+            .path()
+            .join("app/build/intermediates/sentry/java/source-to-bundle");
+        write(
+            &input.join("com/example/Foo.java"),
+            "package com.example;\npublic class Foo {}\n",
+        );
+
+        let files = ReleaseFileSearch::new(input)
+            .extensions(["java"])
+            .respect_ignores(true)
+            .collect_files()
+            .unwrap();
+
+        assert_eq!(files.len(), 1);
+        assert!(files[0].path.ends_with("com/example/Foo.java"));
+    }
+
+    #[test]
+    fn gitignore_inside_searched_directory_is_still_respected() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join(".git")).unwrap();
+        write(&root.path().join("src/.gitignore"), "Generated.java\n");
+        write(
+            &root.path().join("src/com/example/Foo.java"),
+            "class Foo {}\n",
+        );
+        write(
+            &root.path().join("src/com/example/Generated.java"),
+            "class Generated {}\n",
+        );
+
+        let files = ReleaseFileSearch::new(root.path().join("src"))
+            .extensions(["java"])
+            .respect_ignores(true)
+            .collect_files()
+            .unwrap();
+
+        assert_eq!(files.len(), 1);
+        assert!(files[0].path.ends_with("com/example/Foo.java"));
     }
 }
